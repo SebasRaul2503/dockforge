@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
 
 import { ComposeStateService } from '@services/compose-state.service';
 import { WorkspaceUiService } from '@services/workspace-ui.service';
@@ -30,6 +30,13 @@ export class ImportDialogComponent {
   protected close(): void {
     this.ui.closeImport();
     this.reset();
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    if (this.open()) {
+      this.close();
+    }
   }
 
   protected onBackdropClick(event: MouseEvent): void {

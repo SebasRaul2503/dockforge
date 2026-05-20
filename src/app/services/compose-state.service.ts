@@ -80,17 +80,6 @@ export class ComposeStateService {
     });
   }
 
-  replaceService(service: DockerService): void {
-    this.stack.update((current) => ({
-      ...current,
-      services: current.services.map((s) => (s.id === service.id ? service : s)),
-    }));
-  }
-
-  setStackName(name: string): void {
-    this.stack.update((current) => ({ ...current, name }));
-  }
-
   reset(): void {
     this.stack.set(INITIAL_STACK);
     this.persistence.clear();

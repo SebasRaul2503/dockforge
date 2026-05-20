@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, inject } from '@angular/core';
 
 import { STACK_TEMPLATES } from '@core/templates/stack-templates';
 import type { StackTemplate } from '@models/stack-template.model';
@@ -29,6 +29,13 @@ export class TemplatePickerComponent {
 
   protected onBackdropClick(event: MouseEvent): void {
     if (event.target === event.currentTarget) {
+      this.close();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    if (this.open()) {
       this.close();
     }
   }
