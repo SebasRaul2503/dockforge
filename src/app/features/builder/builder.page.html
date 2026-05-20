@@ -76,6 +76,7 @@
           </div>
         } @else {
           <div class="mx-auto flex w-full max-w-3xl flex-col gap-3">
+            <app-dependency-map />
             @for (service of services(); track service.id) {
               <app-service-config-card [service]="service" />
             }

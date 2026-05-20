@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { ComposeStateService } from '@services/compose-state.service';
+import { DependencyMapComponent } from '@features/dependency/dependency-map.component';
 import { ServiceConfigCardComponent } from '@features/service-config/service-config-card.component';
 import { SidebarComponent } from '@shared/components/sidebar/sidebar.component';
 import { YamlPreviewComponent } from '@shared/components/yaml-preview/yaml-preview.component';
@@ -9,7 +10,12 @@ import { YamlPreviewComponent } from '@shared/components/yaml-preview/yaml-previ
   selector: 'app-builder-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SidebarComponent, YamlPreviewComponent, ServiceConfigCardComponent],
+  imports: [
+    SidebarComponent,
+    YamlPreviewComponent,
+    ServiceConfigCardComponent,
+    DependencyMapComponent,
+  ],
   templateUrl: './builder.page.html',
 })
 export class BuilderPage {
