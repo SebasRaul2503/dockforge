@@ -76,52 +76,8 @@
           </div>
         } @else {
           <div class="mx-auto flex w-full max-w-3xl flex-col gap-3">
-            @for (row of rows(); track row.id) {
-              <article
-                class="df-panel flex items-center gap-3 p-3"
-                [attr.aria-label]="row.name + ' service'"
-              >
-                <app-service-icon [name]="row.displayName" [accentColor]="row.accentColor" />
-                <div class="flex min-w-0 flex-1 flex-col">
-                  <div class="flex items-center gap-2">
-                    <span
-                      class="truncate text-sm font-semibold text-[color:var(--color-text-primary)]"
-                      >{{ row.name }}</span
-                    >
-                    <span class="df-chip">{{ row.image }}</span>
-                  </div>
-                  <div
-                    class="mt-1 flex flex-wrap items-center gap-3 text-xs text-[color:var(--color-text-muted)]"
-                  >
-                    <span>{{ row.portCount }} port{{ row.portCount === 1 ? '' : 's' }}</span>
-                    <span>{{ row.envCount }} env var{{ row.envCount === 1 ? '' : 's' }}</span>
-                    <span
-                      >{{ row.volumeCount }} volume{{ row.volumeCount === 1 ? '' : 's' }}</span
-                    >
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  class="df-btn-ghost text-[color:var(--color-text-muted)] hover:text-[color:var(--color-danger)]"
-                  (click)="removeService(row.id)"
-                  [attr.aria-label]="'Remove ' + row.name"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    class="h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 7h16" stroke-linecap="round" />
-                    <path d="M10 11v6" stroke-linecap="round" />
-                    <path d="M14 11v6" stroke-linecap="round" />
-                    <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" stroke-linejoin="round" />
-                    <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" stroke-linejoin="round" />
-                  </svg>
-                </button>
-              </article>
+            @for (service of services(); track service.id) {
+              <app-service-config-card [service]="service" />
             }
           </div>
         }

@@ -1,0 +1,439 @@
+<article
+  class="df-panel overflow-hidden"
+  [class.border-[color:var(--color-danger)]]="hasErrors()"
+  [attr.aria-label]="service().name + ' configuration'"
+>
+  <header class="df-panel-header gap-3">
+    <button
+      type="button"
+      class="flex min-w-0 flex-1 items-center gap-3 text-left"
+      [attr.aria-expanded]="expanded()"
+      (click)="toggleExpanded()"
+    >
+      <app-service-icon [name]="displayName()" [accentColor]="accentColor()" />
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span class="flex items-center gap-2">
+          <span
+            class="truncate text-sm font-semibold text-[color:var(--color-text-primary)]"
+            >{{ service().name }}</span
+          >
+          @if (hasErrors()) {
+            <span
+              class="df-chip"
+              style="border-color: var(--color-danger); color: var(--color-danger)"
+              >Has errors</span
+            >
+          }
+        </span>
+        <span class="truncate text-xs text-[color:var(--color-text-muted)]">{{
+          service().image
+        }}</span>
+      </span>
+      <svg
+        class="h-4 w-4 shrink-0 text-[color:var(--color-text-muted)] transition-transform"
+        [class.rotate-180]="expanded()"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="df-btn-ghost text-[color:var(--color-text-muted)] hover:text-[color:var(--color-danger)]"
+      (click)="remove()"
+      [attr.aria-label]="'Remove ' + service().name"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        class="h-4 w-4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path d="M4 7h16" stroke-linecap="round" />
+        <path d="M10 11v6" stroke-linecap="round" />
+        <path d="M14 11v6" stroke-linecap="round" />
+        <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" stroke-linejoin="round" />
+        <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" stroke-linejoin="round" />
+      </svg>
+    </button>
+  </header>
+
+  @if (expanded()) {
+    <div class="flex flex-col gap-5 px-4 py-4">
+      <!-- Identity -->
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <label class="flex flex-col gap-1.5">
+          <span
+            class="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+            >Service name</span
+          >
+          <input
+            type="text"
+            class="df-input"
+            [ngModel]="service().name"
+            (ngModelChange)="onNameChange($event)"
+            spellcheck="false"
+            autocomplete="off"
+          />
+          @if (errors().name) {
+            <span class="text-xs text-[color:var(--color-danger)]">{{ errors().name }}</span>
+          }
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span
+            class="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+            >Image</span
+          >
+          <input
+            type="text"
+            class="df-input font-mono"
+            [ngModel]="service().image"
+            (ngModelChange)="onImageChange($event)"
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </label>
+      </div>
+
+      <!-- Ports -->
+      <section class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h4
+            class="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+          >
+            Ports
+          </h4>
+          <button type="button" class="df-btn-ghost text-xs" (click)="addPort()">
+            <svg
+              viewBox="0 0 24 24"
+              class="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14" stroke-linecap="round" />
+              <path d="M5 12h14" stroke-linecap="round" />
+            </svg>
+            Add port
+          </button>
+        </div>
+        @if (service().ports.length === 0) {
+          <p class="text-xs text-[color:var(--color-text-muted)]">No ports exposed.</p>
+        } @else {
+          <div class="flex flex-col gap-1.5">
+            @for (port of service().ports; track port.id) {
+              <div class="flex items-start gap-2">
+                <div class="grid flex-1 grid-cols-[1fr_auto_1fr_auto] items-center gap-2">
+                  <input
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="65535"
+                    class="df-input"
+                    [ngModel]="port.hostPort"
+                    (ngModelChange)="updatePortNumber(port.id, 'hostPort', $event)"
+                    aria-label="Host port"
+                  />
+                  <span class="text-xs text-[color:var(--color-text-muted)]">→</span>
+                  <input
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="65535"
+                    class="df-input"
+                    [ngModel]="port.containerPort"
+                    (ngModelChange)="updatePortNumber(port.id, 'containerPort', $event)"
+                    aria-label="Container port"
+                  />
+                  <select
+                    class="df-input w-20"
+                    [ngModel]="port.protocol"
+                    (ngModelChange)="updatePortProtocol(port.id, $event)"
+                    aria-label="Protocol"
+                  >
+                    <option value="tcp">tcp</option>
+                    <option value="udp">udp</option>
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  class="df-btn-ghost mt-0.5"
+                  (click)="removePort(port.id)"
+                  aria-label="Remove port"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12" stroke-linecap="round" />
+                    <path d="M6 18L18 6" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+              @if (errors().ports.get(port.id)) {
+                <p class="-mt-1 pl-1 text-xs text-[color:var(--color-danger)]">
+                  {{ errors().ports.get(port.id) }}
+                </p>
+              }
+            }
+            @if (errors().duplicatePorts.length > 0) {
+              <p class="text-xs text-[color:var(--color-danger)]">
+                Duplicate host port{{ errors().duplicatePorts.length === 1 ? '' : 's' }}:
+                {{ errors().duplicatePorts.join(', ') }}
+              </p>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Environment -->
+      <section class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h4
+            class="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+          >
+            Environment variables
+          </h4>
+          <button type="button" class="df-btn-ghost text-xs" (click)="addEnv()">
+            <svg
+              viewBox="0 0 24 24"
+              class="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14" stroke-linecap="round" />
+              <path d="M5 12h14" stroke-linecap="round" />
+            </svg>
+            Add variable
+          </button>
+        </div>
+        @if (service().environment.length === 0) {
+          <p class="text-xs text-[color:var(--color-text-muted)]">No environment variables.</p>
+        } @else {
+          <div class="flex flex-col gap-1.5">
+            @for (env of service().environment; track env.id) {
+              <div class="flex items-start gap-2">
+                <div class="grid flex-1 grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2">
+                  <input
+                    type="text"
+                    class="df-input font-mono"
+                    placeholder="KEY"
+                    [ngModel]="env.key"
+                    (ngModelChange)="updateEnv(env.id, { key: $event })"
+                    spellcheck="false"
+                    autocomplete="off"
+                    aria-label="Environment variable key"
+                  />
+                  <input
+                    type="text"
+                    class="df-input font-mono"
+                    placeholder="value"
+                    [ngModel]="env.value"
+                    (ngModelChange)="updateEnv(env.id, { value: $event })"
+                    spellcheck="false"
+                    autocomplete="off"
+                    aria-label="Environment variable value"
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="df-btn-ghost mt-0.5"
+                  (click)="removeEnv(env.id)"
+                  aria-label="Remove environment variable"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12" stroke-linecap="round" />
+                    <path d="M6 18L18 6" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+              @if (errors().environment.get(env.id)) {
+                <p class="-mt-1 pl-1 text-xs text-[color:var(--color-danger)]">
+                  {{ errors().environment.get(env.id) }}
+                </p>
+              }
+            }
+            @if (errors().duplicateEnvKeys.length > 0) {
+              <p class="text-xs text-[color:var(--color-danger)]">
+                Duplicate key{{ errors().duplicateEnvKeys.length === 1 ? '' : 's' }}:
+                {{ errors().duplicateEnvKeys.join(', ') }}
+              </p>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Volumes -->
+      <section class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <h4
+            class="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+          >
+            Volumes
+          </h4>
+          <button type="button" class="df-btn-ghost text-xs" (click)="addVolume()">
+            <svg
+              viewBox="0 0 24 24"
+              class="h-3.5 w-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14" stroke-linecap="round" />
+              <path d="M5 12h14" stroke-linecap="round" />
+            </svg>
+            Add volume
+          </button>
+        </div>
+        @if (service().volumes.length === 0) {
+          <p class="text-xs text-[color:var(--color-text-muted)]">No volumes mounted.</p>
+        } @else {
+          <div class="flex flex-col gap-1.5">
+            @for (vol of service().volumes; track vol.id) {
+              <div class="flex items-start gap-2">
+                <div
+                  class="grid flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-2"
+                >
+                  <input
+                    type="text"
+                    class="df-input font-mono"
+                    placeholder="host path or volume name"
+                    [ngModel]="vol.hostPath"
+                    (ngModelChange)="updateVolume(vol.id, { hostPath: $event })"
+                    spellcheck="false"
+                    autocomplete="off"
+                    aria-label="Host path or named volume"
+                  />
+                  <span class="text-xs text-[color:var(--color-text-muted)]">:</span>
+                  <input
+                    type="text"
+                    class="df-input font-mono"
+                    placeholder="/container/path"
+                    [ngModel]="vol.containerPath"
+                    (ngModelChange)="updateVolume(vol.id, { containerPath: $event })"
+                    spellcheck="false"
+                    autocomplete="off"
+                    aria-label="Container path"
+                  />
+                  <select
+                    class="df-input w-20"
+                    [ngModel]="vol.mode"
+                    (ngModelChange)="updateVolumeMode(vol.id, $event)"
+                    aria-label="Mode"
+                  >
+                    <option value="rw">rw</option>
+                    <option value="ro">ro</option>
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  class="df-btn-ghost mt-0.5"
+                  (click)="removeVolume(vol.id)"
+                  aria-label="Remove volume"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12" stroke-linecap="round" />
+                    <path d="M6 18L18 6" stroke-linecap="round" />
+                  </svg>
+                </button>
+              </div>
+              @if (errors().volumes.get(vol.id)) {
+                <p class="-mt-1 pl-1 text-xs text-[color:var(--color-danger)]">
+                  {{ errors().volumes.get(vol.id) }}
+                </p>
+              }
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Runtime: restart + command -->
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <label class="flex flex-col gap-1.5">
+          <span
+            class="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+            >Restart policy</span
+          >
+          <select
+            class="df-input"
+            [ngModel]="service().restart"
+            (ngModelChange)="onRestartChange($event)"
+          >
+            @for (policy of restartPolicies; track policy) {
+              <option [value]="policy">{{ policy }}</option>
+            }
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span
+            class="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+            >Command</span
+          >
+          <input
+            type="text"
+            class="df-input font-mono"
+            [ngModel]="service().command ?? ''"
+            (ngModelChange)="onCommandChange($event)"
+            placeholder="leave empty to use image default"
+            spellcheck="false"
+            autocomplete="off"
+          />
+        </label>
+      </div>
+
+      <!-- depends_on -->
+      @if (otherServiceNames().length > 0) {
+        <section class="flex flex-col gap-2">
+          <h4
+            class="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+          >
+            Depends on
+          </h4>
+          <div class="flex flex-wrap gap-2">
+            @for (name of otherServiceNames(); track name) {
+              <label
+                class="flex cursor-pointer items-center gap-2 rounded-md border border-[color:var(--color-border-strong)] bg-[color:var(--color-surface-2)] px-2.5 py-1 text-xs"
+              >
+                <input
+                  type="checkbox"
+                  class="accent-[color:var(--color-accent)]"
+                  [checked]="isDependsOn(name)"
+                  (change)="onDependsOnChange(name, $event)"
+                />
+                <span class="font-mono text-[color:var(--color-text-secondary)]">{{ name }}</span>
+              </label>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+</article>
