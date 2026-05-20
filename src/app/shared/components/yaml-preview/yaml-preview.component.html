@@ -14,14 +14,36 @@
       </h2>
     </div>
     <div class="flex items-center gap-2">
-      <button type="button" class="df-btn-ghost" aria-label="Copy YAML to clipboard">
+      <button
+        type="button"
+        class="df-btn-ghost"
+        (click)="copy()"
+        [attr.aria-label]="
+          copyStatus() === 'copied'
+            ? 'YAML copied to clipboard'
+            : 'Copy YAML to clipboard'
+        "
+      >
         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="9" y="9" width="11" height="11" rx="2" />
-          <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+          @if (copyStatus() === 'copied') {
+            <path
+              d="M5 12l5 5 9-11"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          } @else {
+            <rect x="9" y="9" width="11" height="11" rx="2" />
+            <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+          }
         </svg>
-        Copy
+        {{ copyStatus() === 'copied' ? 'Copied' : copyStatus() === 'error' ? 'Failed' : 'Copy' }}
       </button>
-      <button type="button" class="df-btn-ghost" aria-label="Download YAML file">
+      <button
+        type="button"
+        class="df-btn-ghost"
+        (click)="download()"
+        aria-label="Download YAML file"
+      >
         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 3v12" stroke-linecap="round" />
           <path d="M7 10l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
@@ -33,27 +55,33 @@
   </header>
 
   <div class="relative flex-1 overflow-hidden">
-    <div
-      class="flex h-full w-full flex-col items-center justify-center px-6 text-center"
-      aria-live="polite"
-    >
+    @if (isEmpty()) {
       <div
-        class="flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent-strong)]"
-        aria-hidden="true"
+        class="flex h-full w-full flex-col items-center justify-center px-6 text-center"
+        aria-live="polite"
       >
-        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M4 7h16" stroke-linecap="round" />
-          <path d="M4 12h10" stroke-linecap="round" />
-          <path d="M4 17h16" stroke-linecap="round" />
-        </svg>
+        <div
+          class="flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent-strong)]"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16" stroke-linecap="round" />
+            <path d="M4 12h10" stroke-linecap="round" />
+            <path d="M4 17h16" stroke-linecap="round" />
+          </svg>
+        </div>
+        <p class="mt-3 text-sm font-medium text-[color:var(--color-text-primary)]">
+          No services configured yet
+        </p>
+        <p class="mt-1 max-w-xs text-xs text-[color:var(--color-text-muted)]">
+          Add services from the catalog to see your generated docker-compose YAML appear here in
+          real time.
+        </p>
       </div>
-      <p class="mt-3 text-sm font-medium text-[color:var(--color-text-primary)]">
-        No services configured yet
-      </p>
-      <p class="mt-1 max-w-xs text-xs text-[color:var(--color-text-muted)]">
-        Add services from the catalog to see your generated docker-compose YAML appear here in real
-        time.
-      </p>
-    </div>
+    } @else {
+      <pre
+        class="yaml-output h-full w-full overflow-auto bg-[color:var(--color-surface-0)] px-4 py-3 text-xs leading-relaxed"
+      ><code [innerHTML]="highlightedYaml()"></code></pre>
+    }
   </div>
 </section>
