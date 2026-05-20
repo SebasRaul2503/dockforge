@@ -114,16 +114,21 @@ function emitHealthcheck(builder: YamlBuilder, depth: number, hc: Healthcheck): 
 function formatHealthcheckTest(test: string): string {
   const trimmed = test.trim();
   if (trimmed.startsWith('CMD-SHELL ')) {
-    return `["CMD-SHELL", ${formatYamlScalar(trimmed.slice('CMD-SHELL '.length))}]`;
+    return `["CMD-SHELL", ${quote(trimmed.slice('CMD-SHELL '.length))}]`;
   }
   if (trimmed.startsWith('CMD ')) {
     const parts = trimmed.slice('CMD '.length).split(/\s+/).filter(Boolean);
-    return `["CMD", ${parts.map((p) => formatYamlScalar(p)).join(', ')}]`;
+    return `["CMD", ${parts.map(quote).join(', ')}]`;
   }
   if (trimmed === 'NONE') {
     return '["NONE"]';
   }
-  return `["CMD-SHELL", ${formatYamlScalar(trimmed)}]`;
+  return `["CMD-SHELL", ${quote(trimmed)}]`;
+}
+
+function quote(value: string): string {
+  const escaped = value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  return `"${escaped}"`;
 }
 
 function emitService(builder: YamlBuilder, service: DockerService): void {
