@@ -21,7 +21,7 @@
   </div>
 
   <nav class="flex items-center gap-2">
-    <button type="button" class="df-btn-ghost" aria-label="Import YAML">
+    <button type="button" class="df-btn-ghost" aria-label="Import YAML" (click)="openImport()">
       <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M12 3v12" stroke-linecap="round" />
         <path d="M7 10l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
@@ -29,7 +29,12 @@
       </svg>
       Import
     </button>
-    <button type="button" class="df-btn-ghost" aria-label="Open templates">
+    <button
+      type="button"
+      class="df-btn-ghost"
+      aria-label="Open templates"
+      (click)="openTemplates()"
+    >
       <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="3" y="3" width="7" height="7" rx="1.5" />
         <rect x="14" y="3" width="7" height="7" rx="1.5" />
@@ -38,7 +43,13 @@
       </svg>
       Templates
     </button>
-    <button type="button" class="df-btn-primary" aria-label="Export YAML">
+    <button
+      type="button"
+      class="df-btn-primary"
+      aria-label="Export YAML"
+      [disabled]="exportDisabled()"
+      (click)="exportYaml()"
+    >
       <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M12 21V9" stroke-linecap="round" />
         <path d="M17 14l-5 -5 -5 5" stroke-linecap="round" stroke-linejoin="round" />
