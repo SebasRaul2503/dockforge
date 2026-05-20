@@ -1,0 +1,59 @@
+<section
+  class="flex h-full w-full flex-col border-l border-[color:var(--color-border-subtle)] bg-[color:var(--color-surface-1)] lg:w-[420px] xl:w-[480px]"
+  aria-label="Generated docker-compose YAML"
+>
+  <header class="df-panel-header">
+    <div>
+      <p
+        class="text-xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+      >
+        Live preview
+      </p>
+      <h2 class="text-sm font-semibold text-[color:var(--color-text-primary)]">
+        docker-compose.yaml
+      </h2>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" class="df-btn-ghost" aria-label="Copy YAML to clipboard">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="11" height="11" rx="2" />
+          <path d="M5 15V5a2 2 0 0 1 2-2h10" />
+        </svg>
+        Copy
+      </button>
+      <button type="button" class="df-btn-ghost" aria-label="Download YAML file">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 3v12" stroke-linecap="round" />
+          <path d="M7 10l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M4 21h16" stroke-linecap="round" />
+        </svg>
+        Download
+      </button>
+    </div>
+  </header>
+
+  <div class="relative flex-1 overflow-hidden">
+    <div
+      class="flex h-full w-full flex-col items-center justify-center px-6 text-center"
+      aria-live="polite"
+    >
+      <div
+        class="flex h-12 w-12 items-center justify-center rounded-full bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent-strong)]"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16" stroke-linecap="round" />
+          <path d="M4 12h10" stroke-linecap="round" />
+          <path d="M4 17h16" stroke-linecap="round" />
+        </svg>
+      </div>
+      <p class="mt-3 text-sm font-medium text-[color:var(--color-text-primary)]">
+        No services configured yet
+      </p>
+      <p class="mt-1 max-w-xs text-xs text-[color:var(--color-text-muted)]">
+        Add services from the catalog to see your generated docker-compose YAML appear here in real
+        time.
+      </p>
+    </div>
+  </div>
+</section>

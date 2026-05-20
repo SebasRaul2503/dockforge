@@ -1,0 +1,49 @@
+<aside
+  class="flex h-full w-72 shrink-0 flex-col border-r border-[color:var(--color-border-subtle)] bg-[color:var(--color-surface-1)]"
+  aria-label="Service catalog"
+>
+  <div class="border-b border-[color:var(--color-border-subtle)] px-4 py-3">
+    <p class="text-xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
+      Service catalog
+    </p>
+    <p class="mt-1 text-sm text-[color:var(--color-text-secondary)]">
+      Drop services into your stack to start composing.
+    </p>
+  </div>
+
+  <div class="border-b border-[color:var(--color-border-subtle)] px-4 py-3">
+    <label class="block">
+      <span class="sr-only">Search services</span>
+      <input
+        type="search"
+        placeholder="Search services…"
+        class="df-input"
+        aria-label="Search services"
+      />
+    </label>
+  </div>
+
+  <div class="flex-1 overflow-y-auto px-4 py-3">
+    <div
+      class="flex h-full flex-col items-center justify-center rounded-lg border border-dashed border-[color:var(--color-border-strong)] px-4 py-10 text-center"
+    >
+      <div
+        class="flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent-strong)]"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      </div>
+      <p class="mt-3 text-sm font-medium text-[color:var(--color-text-primary)]">
+        Catalog loading soon
+      </p>
+      <p class="mt-1 text-xs text-[color:var(--color-text-muted)]">
+        The service catalog will be available in the next phase.
+      </p>
+    </div>
+  </div>
+</aside>
