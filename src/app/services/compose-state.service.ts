@@ -1,9 +1,10 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 
 import type { ComposeStack } from '@models/compose-stack.model';
 import type { DockerService } from '@models/docker-service.model';
 import type { ServiceCatalogEntry } from '@models/service-catalog.model';
 
+import { PersistenceService } from './persistence.service';
 import { createServiceFromCatalog } from '@utils/service-factory';
 
 const INITIAL_STACK: ComposeStack = {
@@ -14,7 +15,8 @@ const INITIAL_STACK: ComposeStack = {
 
 @Injectable({ providedIn: 'root' })
 export class ComposeStateService {
-  private readonly stack = signal<ComposeStack>(INITIAL_STACK);
+  private readonly persistence = inject(PersistenceService);
+  private readonly stack = signal<ComposeStack>(this.persistence.load() ?? INITIAL_STACK);
 
   readonly state = this.stack.asReadonly();
   readonly services = computed(() => this.stack().services);
@@ -22,12 +24,12 @@ export class ComposeStateService {
   readonly serviceNames = computed(() => this.stack().services.map((s) => s.name));
   readonly isEmpty = computed(() => this.stack().services.length === 0);
 
-  /**
-   * Add a service from a catalog entry. Returns true if added, false if a
-   * service originating from the same catalog entry already exists for
-   * entries that don't make sense to duplicate (single-instance services
-   * like databases/proxies).
-   */
+  constructor() {
+    effect(() => {
+      this.persistence.save(this.stack());
+    });
+  }
+
   addServiceFromCatalog(entry: ServiceCatalogEntry): boolean {
     const stack = this.stack();
     if (this.isSingleInstanceCategory(entry) && this.hasCatalog(stack, entry.id)) {
@@ -45,26 +47,37 @@ export class ComposeStateService {
 
   removeService(serviceId: string): void {
     this.stack.update((current) => {
+      const target = current.services.find((service) => service.id === serviceId);
       const services = current.services
         .filter((service) => service.id !== serviceId)
-        .map((service) => ({
-          ...service,
-          dependsOn: service.dependsOn.filter((dep) => {
-            const target = current.services.find((s) => s.id === serviceId);
-            return target ? dep !== target.name : true;
-          }),
-        }));
+        .map((service) =>
+          target
+            ? { ...service, dependsOn: service.dependsOn.filter((dep) => dep !== target.name) }
+            : service,
+        );
       return { ...current, services };
     });
   }
 
   updateService(serviceId: string, patch: Partial<Omit<DockerService, 'id'>>): void {
-    this.stack.update((current) => ({
-      ...current,
-      services: current.services.map((service) =>
+    this.stack.update((current) => {
+      const previous = current.services.find((service) => service.id === serviceId);
+      const services = current.services.map((service) =>
         service.id === serviceId ? { ...service, ...patch } : service,
-      ),
-    }));
+      );
+      if (previous && typeof patch.name === 'string' && patch.name !== previous.name) {
+        const updatedName = patch.name;
+        const oldName = previous.name;
+        return {
+          ...current,
+          services: services.map((service) => ({
+            ...service,
+            dependsOn: service.dependsOn.map((dep) => (dep === oldName ? updatedName : dep)),
+          })),
+        };
+      }
+      return { ...current, services };
+    });
   }
 
   replaceService(service: DockerService): void {
@@ -80,6 +93,7 @@ export class ComposeStateService {
 
   reset(): void {
     this.stack.set(INITIAL_STACK);
+    this.persistence.clear();
   }
 
   loadStack(stack: ComposeStack): void {
