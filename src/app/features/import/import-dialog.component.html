@@ -1,0 +1,160 @@
+@if (open()) {
+  <div
+    class="fixed inset-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+    role="presentation"
+    (click)="onBackdropClick($event)"
+  >
+    <div
+      class="df-panel relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden shadow-2xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="import-dialog-title"
+    >
+      <header class="df-panel-header">
+        <div>
+          <p
+            class="text-xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+          >
+            Import
+          </p>
+          <h2
+            id="import-dialog-title"
+            class="text-base font-semibold text-[color:var(--color-text-primary)]"
+          >
+            Import docker-compose.yaml
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="df-btn-ghost"
+          (click)="close()"
+          aria-label="Close import dialog"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            class="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12" stroke-linecap="round" />
+            <path d="M6 18L18 6" stroke-linecap="round" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="flex flex-1 min-h-0 flex-col gap-4 overflow-y-auto p-4">
+        <div
+          class="flex items-center justify-center rounded-xl border border-dashed px-4 py-6 text-center transition-colors"
+          [class.border-[color:var(--color-border-strong)]]="!isDragging()"
+          [class.border-[color:var(--color-accent)]]="isDragging()"
+          [class.bg-[color:var(--color-accent-soft)]]="isDragging()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave()"
+          (drop)="onDrop($event)"
+        >
+          <div class="flex flex-col items-center gap-2">
+            <svg
+              viewBox="0 0 24 24"
+              class="h-6 w-6 text-[color:var(--color-text-muted)]"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12" stroke-linecap="round" />
+              <path d="M7 10l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 21h16" stroke-linecap="round" />
+            </svg>
+            <p class="text-sm text-[color:var(--color-text-secondary)]">
+              Drop a <code class="text-xs">.yaml</code> file here, or
+              <label
+                class="cursor-pointer font-semibold text-[color:var(--color-accent-strong)] underline-offset-2 hover:underline"
+              >
+                browse
+                <input
+                  type="file"
+                  class="sr-only"
+                  accept=".yml,.yaml,text/yaml,application/x-yaml"
+                  (change)="onFileSelected($event)"
+                />
+              </label>
+            </p>
+            @if (fileName()) {
+              <p class="text-xs text-[color:var(--color-text-muted)]">
+                Loaded: <span class="font-mono">{{ fileName() }}</span>
+              </p>
+            }
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-1.5">
+          <span
+            class="text-[11px] font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+          >
+            Or paste YAML
+          </span>
+          <textarea
+            class="df-input min-h-[180px] font-mono text-xs leading-relaxed"
+            placeholder="version: '3.9'&#10;services:&#10;  web:&#10;    image: nginx&#10;    ports: ['80:80']"
+            spellcheck="false"
+            [value]="source()"
+            (input)="onTextareaInput($event)"
+          ></textarea>
+        </label>
+
+        @if (feedback(); as fb) {
+          <div class="flex flex-col gap-2">
+            @if (fb.errors.length > 0) {
+              <div
+                class="rounded-md border border-[color:var(--color-danger)] bg-[color:var(--color-danger)]/10 px-3 py-2 text-xs text-[color:var(--color-danger)]"
+              >
+                <p class="font-semibold">Import failed</p>
+                <ul class="mt-1 list-inside list-disc">
+                  @for (err of fb.errors; track err) {
+                    <li>{{ err }}</li>
+                  }
+                </ul>
+              </div>
+            } @else if (fb.serviceCount > 0) {
+              <p
+                class="rounded-md border border-[color:var(--color-success)] bg-[color:var(--color-success)]/10 px-3 py-2 text-xs text-[color:var(--color-success)]"
+              >
+                Parsed {{ fb.serviceCount }} service{{ fb.serviceCount === 1 ? '' : 's' }}.
+              </p>
+            }
+            @if (fb.warnings.length > 0) {
+              <div
+                class="rounded-md border border-[color:var(--color-warning)] bg-[color:var(--color-warning)]/10 px-3 py-2 text-xs text-[color:var(--color-warning)]"
+              >
+                <p class="font-semibold">Warnings</p>
+                <ul class="mt-1 list-inside list-disc">
+                  @for (warn of fb.warnings; track warn) {
+                    <li>{{ warn }}</li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <footer
+        class="flex items-center justify-end gap-2 border-t border-[color:var(--color-border-subtle)] bg-[color:var(--color-surface-1)] px-4 py-3"
+      >
+        <button type="button" class="df-btn" (click)="parse()" [disabled]="!canApply()">
+          Validate
+        </button>
+        <button
+          type="button"
+          class="df-btn-primary"
+          (click)="applyImport()"
+          [disabled]="!canApply()"
+        >
+          Import &amp; replace workspace
+        </button>
+      </footer>
+    </div>
+  </div>
+}
