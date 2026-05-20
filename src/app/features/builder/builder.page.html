@@ -2,60 +2,129 @@
   <app-sidebar class="hidden md:flex" />
 
   <main class="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-    <div class="flex items-center justify-between border-b border-[color:var(--color-border-subtle)] bg-[color:var(--color-surface-1)]/40 px-4 py-3 md:px-6">
+    <div
+      class="flex items-center justify-between border-b border-[color:var(--color-border-subtle)] bg-[color:var(--color-surface-1)]/40 px-4 py-3 md:px-6"
+    >
       <div class="min-w-0">
-        <p class="text-xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]">
+        <p
+          class="text-xs font-semibold uppercase tracking-wider text-[color:var(--color-text-muted)]"
+        >
           Workspace
         </p>
         <h2 class="truncate text-base font-semibold text-[color:var(--color-text-primary)]">
-          Untitled stack
+          {{ stack().name }}
         </h2>
       </div>
       <div class="flex items-center gap-2">
-        <span class="df-chip">
-          <span class="h-1.5 w-1.5 rounded-full bg-[color:var(--color-warning)]"></span>
-          No services
-        </span>
+        @if (isEmpty()) {
+          <span class="df-chip">
+            <span class="h-1.5 w-1.5 rounded-full bg-[color:var(--color-warning)]"></span>
+            No services
+          </span>
+        } @else {
+          <span class="df-chip">
+            <span class="h-1.5 w-1.5 rounded-full bg-[color:var(--color-success)]"></span>
+            {{ serviceCount() }} service{{ serviceCount() === 1 ? '' : 's' }}
+          </span>
+          <button
+            type="button"
+            class="df-btn-ghost text-xs"
+            (click)="resetWorkspace()"
+            aria-label="Reset workspace"
+          >
+            Reset
+          </button>
+        }
       </div>
     </div>
 
     <div class="flex flex-1 min-h-0 overflow-hidden">
-      <section class="flex flex-1 min-w-0 flex-col overflow-y-auto bg-[color:var(--color-surface-0)] p-6">
-        <div class="mx-auto w-full max-w-3xl">
-          <div
-            class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[color:var(--color-border-strong)] bg-[color:var(--color-surface-1)]/40 px-6 py-20 text-center"
-          >
+      <section
+        class="flex flex-1 min-w-0 flex-col overflow-y-auto bg-[color:var(--color-surface-0)] p-6"
+      >
+        @if (isEmpty()) {
+          <div class="mx-auto w-full max-w-3xl">
             <div
-              class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent-strong)]"
-              aria-hidden="true"
+              class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[color:var(--color-border-strong)] bg-[color:var(--color-surface-1)]/40 px-6 py-20 text-center"
             >
-              <svg
-                viewBox="0 0 24 24"
-                class="h-7 w-7"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
+              <div
+                class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--color-accent-soft)] text-[color:var(--color-accent-strong)]"
+                aria-hidden="true"
               >
-                <path d="M12 5v14" stroke-linecap="round" />
-                <path d="M5 12h14" stroke-linecap="round" />
-              </svg>
-            </div>
-            <h3 class="mt-4 text-lg font-semibold text-[color:var(--color-text-primary)]">
-              Start composing your stack
-            </h3>
-            <p class="mt-2 max-w-md text-sm text-[color:var(--color-text-secondary)]">
-              Add services from the catalog or import an existing
-              <code class="rounded bg-[color:var(--color-surface-2)] px-1.5 py-0.5 text-xs">
-                docker-compose.yaml
-              </code>
-              to begin. DockForge will generate clean, valid YAML for you in real time.
-            </p>
-            <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
-              <button type="button" class="df-btn-primary">Browse catalog</button>
-              <button type="button" class="df-btn">Import YAML</button>
+                <svg
+                  viewBox="0 0 24 24"
+                  class="h-7 w-7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <path d="M12 5v14" stroke-linecap="round" />
+                  <path d="M5 12h14" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3 class="mt-4 text-lg font-semibold text-[color:var(--color-text-primary)]">
+                Start composing your stack
+              </h3>
+              <p class="mt-2 max-w-md text-sm text-[color:var(--color-text-secondary)]">
+                Pick a service from the catalog on the left or import an existing
+                <code class="rounded bg-[color:var(--color-surface-2)] px-1.5 py-0.5 text-xs">
+                  docker-compose.yaml
+                </code>
+                to begin.
+              </p>
             </div>
           </div>
-        </div>
+        } @else {
+          <div class="mx-auto flex w-full max-w-3xl flex-col gap-3">
+            @for (row of rows(); track row.id) {
+              <article
+                class="df-panel flex items-center gap-3 p-3"
+                [attr.aria-label]="row.name + ' service'"
+              >
+                <app-service-icon [name]="row.displayName" [accentColor]="row.accentColor" />
+                <div class="flex min-w-0 flex-1 flex-col">
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="truncate text-sm font-semibold text-[color:var(--color-text-primary)]"
+                      >{{ row.name }}</span
+                    >
+                    <span class="df-chip">{{ row.image }}</span>
+                  </div>
+                  <div
+                    class="mt-1 flex flex-wrap items-center gap-3 text-xs text-[color:var(--color-text-muted)]"
+                  >
+                    <span>{{ row.portCount }} port{{ row.portCount === 1 ? '' : 's' }}</span>
+                    <span>{{ row.envCount }} env var{{ row.envCount === 1 ? '' : 's' }}</span>
+                    <span
+                      >{{ row.volumeCount }} volume{{ row.volumeCount === 1 ? '' : 's' }}</span
+                    >
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="df-btn-ghost text-[color:var(--color-text-muted)] hover:text-[color:var(--color-danger)]"
+                  (click)="removeService(row.id)"
+                  [attr.aria-label]="'Remove ' + row.name"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    class="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 7h16" stroke-linecap="round" />
+                    <path d="M10 11v6" stroke-linecap="round" />
+                    <path d="M14 11v6" stroke-linecap="round" />
+                    <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" stroke-linejoin="round" />
+                    <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </article>
+            }
+          </div>
+        }
       </section>
 
       <app-yaml-preview class="hidden lg:flex" />
